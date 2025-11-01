@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defensor Ciudadano - Guerra Política en Tulcán</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta name="description" content="Juego de estrategia política contra la corrupción municipal en Tulcán">
+    <meta name="keywords" content="juego, corrupción, tulcán, estrategia, política">
+    <meta name="author" content="Defensor Ciudadano">
+    <style>
+        /* Reset y base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #ecf0f1;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Container principal */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(25, 30, 40, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--accent), #c0392b);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px solid var(--secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        /* Layout del juego */
+        .game-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Panel izquierdo */
+        .left-panel {
+            padding: 30px;
+            background: #1a1f2e;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .story-section {
+            background: var(--secondary);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 6px solid var(--primary);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+        }
+
+        .story-title {
+            color: var(--primary);
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .story-title::before {
+            content: '📋';
+            font-size: 1.2em;
+        }
+
+        .story-text {
+            line-height: 1.7;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+
+        /* Decisiones */
+        .choices-section {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .choices-title {
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .choices-title::before {
+            content: '🎯';
+        }
+
+        .choice-btn {
+            background: #34495e;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 20px;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .choice-btn:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .choice-btn:disabled:hover {
+            background: #34495e;
+            box-shadow: none;
+        }
+
+        .resource-cost {
+            color: var(--accent);
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .resource-cost::before {
+            content: '📉';
+        }
+
+        .resource-gain {
+            color: var(--success);
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .resource-gain::before {
+            content: '📈';
+        }
+
+        /* Panel derecho */
+        .right-panel {
+            padding: 30px;
+            background: #1e2a3a;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .stats-panel {
+            background: var(--secondary);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            border: 2px solid #3a506b;
+        }
+
+        .stats-title {
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .stats-title::before {
+            content: '💼';
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #f1c40f;
+            text-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #34495e;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #2980b9);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Panel de desesperación */
+        .desperation-panel {
+            background: var(--secondary);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            border: 2px solid #3a506b;
+        }
+
+        .desperation-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            align-items: center;
+        }
+
+        .desperation-label span:first-child {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .desperation-label span:first-child::before {
+            content: '🔥';
+        }
+
+        .desperation-bar {
+            width: 100%;
+            height: 24px;
+            background: #34495e;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            position: relative;
+            border: 2px solid #2c3e50;
+        }
+
+        .desperation-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #c0392b, #922b21);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .desperation-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: desperationShimmer 1.5s infinite;
+        }
+
+        @keyframes desperationShimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Panel de contraataques */
+        .counterattack-panel {
+            background: var(--secondary);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            border: 3px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .counterattack-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(231, 76, 60, 0.05), transparent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .counterattack-title {
+            color: var(--accent);
+            font-size: 1.3rem;
+            margin-bottom: 18px;
+            text-align: center;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .counterattack-title::before {
+            content: '⚔️';
+        }
+
+        .counterattack-message {
+            background: rgba(231, 76, 60, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .counterattack-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .counterattack-option {
+            background: #34495e;
+            border: 2px solid #7f8c8d;
+            border-radius: 10px;
+            padding: 18px;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .counterattack-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .counterattack-option:hover {
+            background: #4a637a;
+            transform: translateX(8px);
+            border-color: var(--primary);
+        }
+
+        .counterattack-option:hover::before {
+            left: 100%;
+        }
+
+        .counterattack-help {
+            background: #2c3e50;
+            border: 2px solid #7f8c8d;
+            border-radius: 10px;
+            padding: 18px;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .counterattack-help::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .counterattack-help:hover {
+            background: #4a637a;
+            transform: translateX(8px);
+            border-color: var(--primary);
+        }
+
+        .counterattack-help:hover::before {
+            left: 100%;
+        }
+
+        .option-consequence {
+            font-size: 0.8rem;
+            margin-top: 8px;
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Info de turno */
+        .turn-info {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            border: 1px solid #3a506b;
+        }
+
+        /* Pantallas de selección */
+        .selection-screen {
+            padding: 50px;
+            text-align: center;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .selection-title {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 35px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .selection-subtitle {
+            color: var(--light);
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .roles-container, .aliases-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .role-card, .alias-card {
+            background: var(--secondary);
+            border: 3px solid var(--primary);
+            border-radius: 15px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before, .alias-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), #2980b9);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .role-card:hover, .alias-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(52, 152, 219, 0.25);
+            border-color: #2980b9;
+        }
+
+        .role-card:hover::before, .alias-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .role-card h3, .alias-card h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .role-card p, .alias-card p {
+            color: #bdc3c7;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .resources-list {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .resource-item {
+            font-size: 0.9rem;
+            margin: 10px 0;
+            color: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .special-ability {
+            font-style: italic;
+            color: var(--success);
+            margin-top: 20px;
+            font-size: 0.9rem;
+            padding: 12px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--success);
+        }
+
+        /* Chat señuelo */
+        .chat-spy {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 380px;
+            background: var(--secondary);
+            border: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: slideInUp 0.5s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .chat-header {
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .chat-message {
+            font-style: italic;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .chat-options {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .chat-accept {
+            background: var(--accent);
+            color: white;
+        }
+
+        .chat-accept:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .chat-reject {
+            background: #34495e;
+            color: var(--light);
+        }
+
+        .chat-reject:hover {
+            background: #2c3e50;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Feedback */
+        .feedback-container {
+            background: #34495e;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--warning);
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feedback-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(243, 156, 18, 0.05), transparent);
+        }
+
+        .feedback-text {
+            font-style: italic;
+            line-height: 1.6;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        /* Botones */
+        .run-button {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .run-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .run-button:hover {
+            background: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .run-button:hover::before {
+            left: 100%;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .restart-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Estados de juego */
+        .game-over, .game-won {
+            text-align: center;
+            padding: 60px 40px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-over h2, .game-won h2 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .game-over {
+            color: var(--accent);
+        }
+
+        .game-over p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .game-won {
+            color: var(--success);
+        }
+
+        .game-won p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* Pantalla de Inicio */
+        .start-screen {
+            padding: 60px 40px;
+            text-align: center;
+            min-height: 700px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.9) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1.5" fill="white" opacity="0.05"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        }
+
+        .game-logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(52, 152, 219, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(52, 152, 219, 0.5); }
+            to { text-shadow: 0 0 30px rgba(52, 152, 219, 0.8), 0 0 40px rgba(52, 152, 219, 0.6); }
+        }
+
+        .game-title {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 40px;
+            color: var(--light);
+            opacity: 0.9;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .game-description {
+            font-size: 1.1rem;
+            margin-bottom: 50px;
+            color: #bdc3c7;
+            max-width: 700px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, var(--success), #27ae60);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .start-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(39, 174, 96, 0.5);
+        }
+
+        .start-button:hover::before {
+            left: 100%;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 50px 0;
+            max-width: 900px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .feature-desc {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+            line-height: 1.5;
+        }
+
+        /* Vista Previa */
+        .preview-button {
+            background: linear-gradient(135deg, var(--warning), #e67e22);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .preview-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+        }
+
+        .preview-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .preview-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .preview-content {
+            background: var(--secondary);
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .preview-overlay.active .preview-content {
+            transform: scale(1);
+        }
+
+        .preview-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .preview-close:hover {
+            color: var(--accent);
+        }
+
+        .preview-title {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .preview-text {
+            line-height: 1.6;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        .preview-features {
+            margin: 25px 0;
+        }
+
+        .preview-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+            font-size: 0.95rem;
+        }
+
+        .preview-feature::before {
+            content: '✅';
+        }
+
+        /* Responsive improvements */
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .left-panel, .right-panel {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .selection-screen {
+                padding: 30px 20px;
+            }
+            
+            .roles-container, .aliases-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-spy {
+                width: calc(100vw - 40px);
+                right: 20px;
+                left: 20px;
+            }
+            
+            .game-title {
+                font-size: 2.5rem;
+            }
+            
+            .game-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Partida info */
+        .partida-info {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        /* Efectos de sonido visuales */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: var(--light);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle.muted {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" onclick="toggleSound()">🔊</button>
+    
+    <button class="run-button" onclick="startGame()">
+        <span class="loading" id="loading-spinner" style="display: none;"></span>
+        <span id="button-text">▶ EJECUTAR JUEGO</span>
+    </button>
+
+    <button class="preview-button" onclick="showPreview()">👁️ VISTA PREVIA</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>DEFENSOR CIUDADANO</h1>
+            <div class="subtitle">Guerra política contra la corrupción municipal en Tulcán</div>
+        </div>
+
+        <div id="game-content">
+            <!-- Pantalla de Inicio -->
+            <div class="start-screen">
+                <div class="game-logo">⚖️</div>
+                <h1 class="game-title">DEFENSOR CIUDADANO</h1>
+                <div class="game-subtitle">La batalla definitiva contra la corrupción en Tulcán</div>
+                
+                <div class="game-description">
+                    Enfréntate a la maquinaria corrupta del municipio. Toma decisiones estratégicas, 
+                    reúne pruebas y moviliza a la ciudadanía. ¿Podrás exponer la verdad antes de que 
+                    el sistema te destruya?
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <div class="feature-title">Estrategia Profunda</div>
+                        <div class="feature-desc">Toma decisiones que afectan el curso de tu investigación</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <div class="feature-title">Investigación Real</div>
+                        <div class="feature-desc">Reúne pruebas documentales y testimoniales</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚔️</div>
+                        <div class="feature-title">Batalla Mediática</div>
+                        <div class="feature-desc">Enfrenta campañas de desprestigio y contraataques</div>
+                    </div>
+                </div>
+
+                <button class="start-button" onclick="startGame()">
+                    COMENZAR LA LUCHA
+                </button>
+
+                <div style="color: #bdc3c7; font-size: 0.9rem; margin-top: 20px;">
+                    ⚠️ Advertencia: La alcaldía no juega limpio. Prepárate para una batalla difícil.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista Previa Overlay -->
+    <div class="preview-overlay" id="previewOverlay">
+        <div class="preview-content">
+            <button class="preview-close" onclick="hidePreview()">×</button>
+            <h2 class="preview-title">Vista Previa del Juego</h2>
+            
+            <div class="preview-text">
+                <strong>Defensor Ciudadano</strong> es un juego de estrategia política donde te enfrentas 
+                a la corrupción municipal en Tulcán. Elige tu rol, toma decisiones estratégicas y 
+                reúne pruebas para exponer la verdad.
+            </div>
+
+            <div class="preview-features">
+                <div class="preview-feature">3 roles únicos con habilidades especiales</div>
+                <div class="preview-feature">Sistema de batalla mediática con redes sociales</div>
+                <div class="preview-feature">Contraataques estratégicos de la alcaldía</div>
+                <div class="preview-feature">Mecánicas de ayuda estratégica en momentos críticos</div>
+                <div class="preview-feature">Sistema de sonidos inmersivos</div>
+                <div class="preview-feature">Dificultad adaptativa y progresiva</div>
+            </div>
+
+            <div class="preview-text">
+                <strong>Características principales:</strong>
+                <br>• Interfaz intuitiva y fácil de aprender
+                <br>• Dificultad extrema para derrotar a la alcaldía
+                <br>• Sistema de progresión adictivo
+                <br>• Contenido generado proceduralmente
+                <br>• Múltiples caminos hacia la victoria
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="start-button" onclick="hidePreview(); startGame();">
+                    COMENZAR JUEGO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===============================
+        // SISTEMA DE SONIDOS
+        // ===============================
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let soundEnabled = true;
+
+        function playSound(frequency, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                oscillator.type = type;
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch (e) {
+                console.log('Audio no disponible');
+            }
+        }
+
+        function playClickSound() {
+            playSound(800, 0.1, 'square');
+        }
+
+        function playHoverSound() {
+            playSound(600, 0.05, 'sine');
+        }
+
+        function playSuccessSound() {
+            playSound(1000, 0.3, 'sine');
+            setTimeout(() => playSound(1200, 0.2, 'sine'), 100);
+        }
+
+        function playErrorSound() {
+            playSound(400, 0.4, 'sawtooth');
+        }
+
+        function playTransitionSound() {
+            playSound(700, 0.5, 'sine');
+            setTimeout(() => playSound(900, 0.3, 'sine'), 200);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const button = document.querySelector('.sound-toggle');
+            if (soundEnabled) {
+                button.textContent = '🔊';
+                button.classList.remove('muted');
+                playSuccessSound();
+            } else {
+                button.textContent = '🔇';
+                button.classList.add('muted');
+            }
+        }
+
+        // ===============================
+        // SISTEMA DE VISTA PREVIA
+        // ===============================
+        function showPreview() {
+            playClickSound();
+            document.getElementById('previewOverlay').classList.add('active');
+        }
+
+        function hidePreview() {
+            playClickSound();
+            document.getElementById('previewOverlay').classList.remove('active');
+        }
+
+        // ===============================
+        // SISTEMA DE JUEGO MEJORADO
+        // ===============================
+
+        // Configuración del juego
+        const CONFIG = {
+            version: '2.1.0',
+            maxCapitulos: 12,
+            pruebasParaVictoria: 60,
+            desesperacionMaxima: 95,
+            recursosMinimos: 5
+        };
+
+        // Base de datos expandida de Tulcán con casos reales
+        const DATOS_TULCAN = {
+            medios: {
+                oficialistas: ["Carchi Noticias Estelar", "Carchi Berraco", "Noticias 04", "Código"],
+                independientes: ["Canal Nortvisión", "Radio Hablando Claro", "La Prensa Digital", "Impacto Fronterizo"],
+                nacionales: ["El Comercio", "El Universo", "Teleamazonas", "Ecuavisa"]
+            },
+            funcionarios: [
+                { nombre: "Andrés Ruano", cargo: "Alcalde", corrupto: true },
+                { nombre: "Carlos Mena", cargo: "Director de Obras Públicas", corrupto: true },
+                { nombre: "Luisa Torres", cargo: "Directora de Servicios Públicos", corrupto: true },
+                { nombre: "Roberto Salazar", cargo: "Jefe de Catastro", corrupto: true },
+                { nombre: "Miguel Ángel López", cargo: "Director de Cultura", corrupto: true },
+                { nombre: "Elena López", cargo: "Concejal", corrupto: false },
+                { nombre: "Patricia Molina", cargo: "Directora de Medio Ambiente", corrupto: false }
+            ],
+            entidades: [
+                "Concejo Municipal de Tulcán",
+                "Contraloría General del Estado", 
+                "Fiscalía Provincial del Carchi",
+                "Gobernación del Carchi",
+                "Juzgado Primero de lo Civil",
+                "Policía Nacional - Distrito Tulcán",
+                "Cuerpo de Bomberos de Tulcán"
+            ],
+            barrios: [
+                "Centro Histórico", "San Miguel", "El Ejido", "Santa Martha de Cuba",
+                "La Paz", "Bellavista", "San Francisco", "La Laguna", "El Rosal"
+            ]
+        };
+
+        // CASOS REALES DE CORRUPCIÓN ORGANIZADOS
+        const CASOS_CORRUPCION = {
+            obras_publicas: [
+                {
+                    titulo: "Pavimentación Ingreso Sur",
+                    descripcion: "Obra con 18 meses de retraso y sobreprecio del 300% en rótulos de ingreso",
+                    monto: "$2.5 millones",
+                    funcionarios: ["Carlos Mena", "Andrés Ruano"],
+                    mecanismos: ["Retrasos artificiales", "Facturación inflada de señalética"],
+                    evidencias: ["Contratos modificados", "Facturas duplicadas", "Fotos del retraso"]
+                },
+                {
+                    titulo: "81 Adoquinados Municipales",
+                    descripcion: "Proyecto de $4 millones gestionado por administración anterior, alcalde actual se atribuye crédito",
+                    monto: "$4 millones",
+                    funcionarios: ["Andrés Ruano", "Roberto Salazar"],
+                    mecanismos: ["Apropiación indebida de crédito", "Uso político de obras anteriores"],
+                    evidencias: ["Documentos de administración anterior", "Declaraciones públicas falsas"]
+                },
+                {
+                    titulo: "Tanque de Agua Potable",
+                    descripcion: "Sobreprecio del 250% en construcción del tanque de almacenamiento",
+                    monto: "$1.8 millones",
+                    funcionarios: ["Luisa Torres", "Carlos Mena"],
+                    mecanismos: ["Inflación de costos de materiales", "Contratos directos sin licitación"],
+                    evidencias: ["Cotizaciones alternativas", "Informes técnicos contradictorios"]
+                }
+            ],
+            programas_sociales: [
+                {
+                    titulo: "Mi Segunda Juventud",
+                    descripcion: "Programa para tercera edad con informes falsos y raciones alimenticias no entregadas",
+                    monto: "$850,000",
+                    funcionarios: ["Miguel Ángel López", "Luisa Torres"],
+                    mecanismos: ["Informes falsos de atención", "Desvío de recursos alimenticios", "Impago a promotoras"],
+                    evidencias: ["Testimonios de adultos mayores", "Inventarios falsos", "Quejas de promotoras"]
+                }
+            ],
+            eventos: [
+                {
+                    titulo: "Concierto Luis Alfonso",
+                    descripcion: "Evento con fondos públicos donde se cobró entrada mediante canje de alimentos que fueron desviados",
+                    monto: "$120,000",
+                    funcionarios: ["Miguel Ángel López", "Andrés Ruano"],
+                    mecanismos: ["Desvío de productos alimenticios", "Uso político de recursos", "Falta de fiscalización"],
+                    evidencias: ["Videos del evento", "Testigos del canje", "Alimentos almacenados"]
+                }
+            ],
+            infraestructura: [
+                {
+                    titulo: "Vías Urbanas en Abandono",
+                    descripcion: "Calles con baches profundos sin estudios técnicos para solución",
+                    monto: "No presupuestado",
+                    funcionarios: ["Carlos Mena", "Roberto Salazar"],
+                    mecanismos: ["Negligencia planificada", "Ausencia de inversión en mantenimiento"],
+                    evidencias: ["Fotografías de baches", "Ausencia de estudios técnicos", "Quejas ciudadanas"]
+                }
+            ],
+            enriquecimiento: [
+                {
+                    titulo: "Enriquecimiento del Alcalde",
+                    descripcion: "Construcción acelerada de casa privada con cancha y compra de múltiples vehículos inexplicables",
+                    monto: "Desconocido",
+                    funcionarios: ["Andrés Ruano"],
+                    mecanismos: ["Posible uso de recursos públicos", "Conflicto de intereses"],
+                    evidencias: ["Fotos de la construcción", "Registros de vehículos", "Declaraciones patrimoniales"]
+                }
+            ]
+        };
+
+        // Sistema de roles mejorado
+        const ROLES = {
+            ciudadano: {
+                nombre: "Ciudadano Común",
+                descripcion: "Un vecino honesto que decide enfrentar la corrupción desde las bases. Tu fuerza está en el apoyo popular y la movilización comunitaria.",
+                recursos: { 
+                    apoyoPopular: 65, 
+                    pruebas: 8, 
+                    alianzas: 4, 
+                    credibilidad: 55, 
+                    recursosLegales: 12 
+                },
+                habilidades: [
+                    "Voz del Pueblo - +25% efectividad en movilizaciones",
+                    "Conocimiento Local - Acceso a información comunitaria",
+                    "Bajo Perfil - Menos vigilancia de la administración"
+                ],
+                icono: "👨‍💼"
+            },
+            periodista: {
+                nombre: "Periodista Investigativo", 
+                descripcion: "Trabajas en medios locales y tienes acceso a información privilegiada, fuentes confidenciales y herramientas de investigación.",
+                recursos: { 
+                    apoyoPopular: 45, 
+                    pruebas: 20, 
+                    alianzas: 3, 
+                    credibilidad: 75, 
+                    recursosLegales: 18 
+                },
+                habilidades: [
+                    "Fuente Protegida - +3 pruebas por investigación",
+                    "Acceso a Medios - Mayor impacto en publicaciones", 
+                    "Protección Profesional - Respaldo de colegas"
+                ],
+                icono: "📰"
+            },
+            candidato: {
+                nombre: "Candidato Opositor",
+                descripcion: "Eres candidato a la alcaldía compitiendo contra la administración actual. Tu campaña se basa en transparencia y tienes equipo político.",
+                recursos: { 
+                    apoyoPopular: 40, 
+                    pruebas: 12, 
+                    alianzas: 8, 
+                    credibilidad: 50, 
+                    recursosLegales: 30 
+                },
+                habilidades: [
+                    "Equipo de Campaña - +30% eficiencia recursos legales",
+                    "Plataforma Política - Acceso a información privilegiada",
+                    "Debate Público - Capacidad de convocatoria formal"
+                ],
+                icono: "🗳️"
+            }
+        };
+
+        const ALIASES = [
+            { 
+                nombre: "El Justiciero", 
+                efecto: "+15 Credibilidad, -3 Alianzas",
+                descripcion: "Enfocado en la ética y transparencia, genera respeto pero pocas alianzas."
+            },
+            { 
+                nombre: "El Denunciante", 
+                efecto: "+8 Pruebas, +Atención negativa",
+                descripcion: "Agresivo en las denuncias, consigue pruebas pero atrae enemigos."
+            },
+            { 
+                nombre: "El Conciliador", 
+                efecto: "+5 Alianzas, -12 Credibilidad", 
+                descripcion: "Busca consensos, gana aliados pero pierde firmeza percibida."
+            },
+            { 
+                nombre: "El Revelador", 
+                efecto: "+20 Impacto mediático, +Riesgo",
+                descripcion: "Enfoque mediático, gran impacto público pero mayor exposición."
+            }
+        ];
+
+        // Sistema de generación de contenido dinámico MEJORADO
+        class GeneradorContenido {
+            static generarCapitulo(numero, historial = []) {
+                const categorias = Object.keys(CASOS_CORRUPCION);
+                const categoria = categorias[numero % categorias.length];
+                const casos = CASOS_CORRUPCION[categoria];
+                const caso = casos[Math.floor(Math.random() * casos.length)];
+                
+                return {
+                    id: numero,
+                    titulo: caso.titulo,
+                    narrativa: this.generarNarrativaCaso(caso, numero),
+                    opciones: this.generarOpcionesCaso(caso, numero),
+                    tipo: categoria,
+                    caso: caso,
+                    dificultad: Math.min(5, Math.floor(numero / 3) + 1)
+                };
+            }
+
+            static generarNarrativaCaso(caso, numeroCapitulo) {
+                const plantillas = {
+                    obras_publicas: [
+                        `Has descubierto irregularidades graves en ${caso.titulo}. ${caso.descripcion}. Los documentos muestran ${caso.mecanismos.join(' y ')}.`,
+                        `Una fuente interna te alerta sobre ${caso.titulo}. ${caso.descripcion}. Los funcionarios ${caso.funcionarios.join(' y ')} están involucrados.`,
+                        `Vecinos afectados te contactan sobre ${caso.titulo}. ${caso.descripcion}. La evidencia apunta a ${caso.mecanismos[0]}.`
+                    ],
+                    programas_sociales: [
+                        `Beneficiarios del programa ${caso.titulo} te buscan desesperados. ${caso.descripcion}. Las promotoras confirman ${caso.mecanismos.join(', ')}.`,
+                        `Una auditoría interna filtrada revela problemas en ${caso.titulo}. ${caso.descripcion}. Los informes son claramente falsos.`
+                    ],
+                    eventos: [
+                        `Testigos del evento ${caso.titulo} te proporcionan información crucial. ${caso.descripcion}. Los alimentos nunca llegaron a los necesitados.`,
+                        `Documentos contables muestran irregularidades en ${caso.titulo}. ${caso.descripcion}. El destino final de los recursos es sospechoso.`
+                    ],
+                    infraestructura: [
+                        `La situación en ${caso.titulo} es crítica. ${caso.descripcion}. La administración ignora las quejas ciudadanas.`,
+                        `Expertos en urbanismo confirman negligencia en ${caso.titulo}. ${caso.descripcion}. No hay justificación técnica para el abandono.`
+                    ],
+                    enriquecimiento: [
+                        `Investigaciones paralelas revelan datos alarmantes sobre ${caso.titulo}. ${caso.descripcion}. Los gastos no coinciden con los ingresos declarados.`,
+                        `Fuentes confiables te muestran evidencia de ${caso.titulo}. ${caso.descripcion}. El patrón de enriquecimiento es inexplicable.`
+                    ]
+                };
+
+                const plantilla = plantillas[caso.tipo] || plantillas.obras_publicas;
+                return plantilla[Math.floor(Math.random() * plantilla.length)];
+            }
+
+            static generarOpcionesCaso(caso, numeroCapitulo) {
+                const dificultad = Math.min(5, Math.floor(numeroCapitulo / 3) + 1);
+                const multiplicadorCosto = 1 + (dificultad * 0.2);
+                const multiplicadorGanancia = 1 + (dificultad * 0.15);
+
+                const estrategias = {
+                    obras_publicas: [
+                        {
+                            texto: "🔍 Auditoría técnica independiente de los contratos",
+                            costo: { recursosLegales: Math.floor(4 * multiplicadorCosto) },
+                            ganancia: { pruebas: [Math.floor(5 * multiplicadorGanancia), Math.floor(8 * multiplicadorGanancia)] },
+                            feedback: `Los ingenieros independientes confirman las irregularidades en ${caso.titulo}. La evidencia técnica es contundente.`
+                        },
+                        {
+                            texto: "📢 Movilización ciudadana en el sitio de la obra",
+                            costo: { apoyoPopular: Math.floor(3 * multiplicadorCosto), alianzas: 1 },
+                            ganancia: { credibilidad: [Math.floor(6 * multiplicadorGanancia), Math.floor(10 * multiplicadorGanancia)] },
+                            feedback: `La presión social obliga a la administración a responder públicamente sobre ${caso.titulo}.`
+                        }
+                    ],
+                    programas_sociales: [
+                        {
+                            texto: "👥 Entrevistar a beneficiarios y documentar testimonios",
+                            costo: { apoyoPopular: Math.floor(2 * multiplicadorCosto) },
+                            ganancia: { pruebas: [Math.floor(4 * multiplicadorGanancia), Math.floor(7 * multiplicadorGanancia)], credibilidad: [2, 4] },
+                            feedback: `Los testimonios de los afectados por ${caso.titulo} son demoledores. La evidencia humana es poderosa.`
+                        },
+                        {
+                            texto: "📊 Cruzar datos de informes con realidad en campo",
+                            costo: { recursosLegales: Math.floor(3 * multiplicadorCosto) },
+                            ganancia: { pruebas: [Math.floor(6 * multiplicadorGanancia), Math.floor(9 * multiplicadorGanancia)] },
+                            feedback: `Las discrepancias en ${caso.titulo} son evidentes. Los números no mienten.`
+                        }
+                    ],
+                    eventos: [
+                        {
+                            texto: "💰 Rastrear el flujo financiero del evento",
+                            costo: { recursosLegales: Math.floor(5 * multiplicadorCosto) },
+                            ganancia: { pruebas: [Math.floor(7 * multiplicadorGanancia), Math.floor(11 * multiplicadorGanancia)] },
+                            feedback: `El rastreo financiero de ${caso.titulo} revela el destino real de los fondos públicos.`
+                        },
+                        {
+                            texto: "🎤 Convocar a testigos para rueda de prensa",
+                            costo: { credibilidad: Math.floor(2 * multiplicadorCosto), alianzas: 1 },
+                            ganancia: { apoyoPopular: [Math.floor(5 * multiplicadorGanancia), Math.floor(8 * multiplicadorGanancia)] },
+                            feedback: `Los testigos de ${caso.titulo} exponen la verdad ante los medios. El impacto es inmediato.`
+                        }
+                    ]
+                };
+
+                return estrategias[caso.tipo] || estrategias.obras_publicas;
+            }
+
+            static generarContraataque(nivel, capituloActual, rolJugador) {
+                const contraataques = {
+                    1: [
+                        {
+                            mensaje: `📰 ${this.obtenerAleatorio(DATOS_TULCAN.medios.oficialistas)} publica una "investigación" sobre tus antecedentes penales inventados`,
+                            opciones: [
+                                {
+                                    texto: "Solicitar rectificación formal mediante abogado especializado",
+                                    correcta: true,
+                                    consecuencia: "Proceso legal correcto, mantienes credibilidad"
+                                },
+                                {
+                                    texto: "Responder en redes sociales con datos personales del periodista", 
+                                    correcta: false,
+                                    consecuencia: "Violas privacidad y pierdes apoyo moral"
+                                }
+                            ],
+                            ayuda: {
+                                costo: { alianzas: 2 },
+                                analisis: "Opción A: Enfoque legal profesional - Bajo riesgo, proceso lento. Opción B: Enfrentamiento personal - Alto riesgo inmediato, puede generar apoyo emocional pero pierdes credibilidad."
+                            },
+                            efecto_correcto: { recursosLegales: -4, credibilidad: 4 },
+                            efecto_incorrecto: { credibilidad: -10, apoyoPopular: -6 }
+                        }
+                    ],
+                    2: [
+                        {
+                            mensaje: `⚖️ ${this.obtenerAleatorio(DATOS_TULCAN.entidades)} inicia una investigación administrativa en tu contra por "obstrucción a la gestión municipal"`,
+                            opciones: [
+                                {
+                                    texto: "Presentar recurso de amparo y documentar el acoso institucional",
+                                    correcta: true,
+                                    consecuencia: "Protección legal efectiva, ganas tiempo"
+                                },
+                                {
+                                    texto: "Convocar rueda de prensa para denunciar persecución política",
+                                    correcta: false,
+                                    consecuencia: "Exposición prematura, pierdes elemento sorpresa"
+                                }
+                            ],
+                            ayuda: {
+                                costo: { recursosLegales: 3 },
+                                analisis: "Opción A: Defensa jurídica formal - Protege tus derechos pero consume recursos. Opción B: Estrategia mediática - Impacto público inmediato pero te expone a represalias."
+                            },
+                            efecto_correcto: { recursosLegales: -5, credibilidad: 6 },
+                            efecto_incorrecto: { apoyoPopular: -8, alianzas: -4 }
+                        }
+                    ],
+                    3: [
+                        {
+                            mensaje: `👥 ${this.obtenerAleatorio(DATOS_TULCAN.funcionarios.filter(f => !f.corrupto)).nombre} anuncia su renuncia a apoyarte citando "presiones insoportables sobre su familia"`,
+                            opciones: [
+                                {
+                                    texto: "Ofrecer protección a su familia y documentar las amenazas",
+                                    correcta: true,
+                                    consecuencia: "Mantienes lealtad y obtienes evidencia valiosa"
+                                },
+                                {
+                                    texto: "Hacer pública la renuncia con nombres de los presionadores",
+                                    correcta: false,
+                                    consecuencia: "Expones a tu aliado y quemas puentes futuros"
+                                }
+                            ],
+                            ayuda: {
+                                costo: { alianzas: 3, credibilidad: 2 },
+                                analisis: "Opción A: Protección estratégica - Conservas la relación y obtienes inteligencia. Opción B: Denuncia pública - Satisfacción inmediata pero pérdida de confianza de otros aliados."
+                            },
+                            efecto_correcto: { alianzas: -2, pruebas: 5 },
+                            efecto_incorrecto: { alianzas: -6, apoyoPopular: -7 }
+                        }
+                    ]
+                };
+
+                const disponibles = contraataques[Math.min(nivel, 3)] || contraataques[1];
+                const contraataque = this.obtenerAleatorio(disponibles);
+                
+                // Personalizar según rol
+                if (rolJugador === 'periodista') {
+                    contraataque.efecto_correcto.credibilidad += 2;
+                } else if (rolJugador === 'candidato') {
+                    contraataque.efecto_correcto.recursosLegales += 2;
+                }
+
+                return contraataque;
+            }
+
+            // Métodos auxiliares
+            static obtenerAleatorio(array) {
+                return array[Math.floor(Math.random() * array.length)];
+            }
+
+            static generarNumero(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+        }
+
+        // Estado del juego mejorado
+        let gameState = {
+            // Estado básico
+            juegoEstado: 'inicio',
+            rolSeleccionado: null,
+            aliasSeleccionado: '',
+            recursos: {},
+            capituloActual: 0,
+            feedback: '',
+            mostrarFeedback: false,
+            contraataque: { visible: false, mensaje: '', opciones: [], ayuda: null },
+            chatSeñuelo: { visible: false, mensaje: '' },
+            desesperacion: 25,
+            turno: 1,
+            gameOver: false,
+            gameWon: false,
+            
+            // Nuevo: Sistema de variabilidad
+            idPartida: GeneradorContenido.generarNumero(1000, 9999),
+            historialDecisiones: [],
+            capitulosGenerados: [],
+            estadisticas: {
+                decisionesCorrectas: 0,
+                decisionesIncorrectas: 0,
+                contraataquesSuperados: 0,
+                recursosGastados: 0
+            }
+        };
+
+        // Generar capítulos iniciales
+        function inicializarCapitulos() {
+            gameState.capitulosGenerados = [];
+            for (let i = 0; i < CONFIG.maxCapitulos; i++) {
+                gameState.capitulosGenerados.push(
+                    GeneradorContenido.generarCapitulo(i + 1, gameState.historialDecisiones)
+                );
+            }
+        }
+
+        // ===============================
+        // SISTEMA DE RENDERIZADO
+        // ===============================
+
+        const gameContent = document.getElementById('game-content');
+
+        function startGame() {
+            playTransitionSound();
+            
+            const button = document.querySelector('.run-button');
+            const buttonText = document.getElementById('button-text');
+            const spinner = document.getElementById('loading-spinner');
+            
+            buttonText.textContent = 'CARGANDO...';
+            spinner.style.display = 'inline-block';
+            button.disabled = true;
+
+            setTimeout(() => {
+                gameState = {
+                    juegoEstado: 'seleccionRol',
+                    rolSeleccionado: null,
+                    aliasSeleccionado: '',
+                    recursos: {},
+                    capituloActual: 0,
+                    feedback: '',
+                    mostrarFeedback: false,
+                    contraataque: { visible: false, mensaje: '', opciones: [], ayuda: null },
+                    chatSeñuelo: { visible: false, mensaje: '' },
+                    desesperacion: 25,
+                    turno: 1,
+                    gameOver: false,
+                    gameWon: false,
+                    idPartida: GeneradorContenido.generarNumero(1000, 9999),
+                    historialDecisiones: [],
+                    capitulosGenerados: [],
+                    estadisticas: {
+                        decisionesCorrectas: 0,
+                        decisionesIncorrectas: 0,
+                        contraataquesSuperados: 0,
+                        recursosGastados: 0
+                    }
+                };
+
+                inicializarCapitulos();
+                renderGame();
+                
+                buttonText.textContent = '▶ EJECUTAR JUEGO';
+                spinner.style.display = 'none';
+                button.disabled = false;
+            }, 1000);
+        }
+
+        function renderGame() {
+            if (gameState.gameOver) {
+                renderGameOver();
+                return;
+            }
+            if (gameState.gameWon) {
+                renderGameWon();
+                return;
+            }
+
+            switch(gameState.juegoEstado) {
+                case 'inicio':
+                    renderPantallaInicio();
+                    break;
+                case 'seleccionRol':
+                    renderSeleccionRol();
+                    break;
+                case 'seleccionAlias':
+                    renderSeleccionAlias();
+                    break;
+                case 'jugando':
+                    renderJuegoPrincipal();
+                    break;
+            }
+
+            if (gameState.chatSeñuelo.visible) {
+                renderChatSeñuelo();
+            }
+        }
+
+        function renderPantallaInicio() {
+            // Ya está renderizada en el HTML inicial
+        }
+
+        function renderSeleccionRol() {
+            let html = `
+                <div class="selection-screen">
+                    <h2 class="selection-title">SELECCIONA TU ROL</h2>
+                    <div class="selection-subtitle">
+                        Partida #${gameState.idPartida} - Cada partida es única gracias a nuestro sistema de generación procedural
+                    </div>
+                    <div class="roles-container">
+            `;
+
+            for (const [key, rol] of Object.entries(ROLES)) {
+                html += `
+                    <div class="role-card" onclick="playClickSound(); seleccionarRol('${key}')">
+                        <h3>${rol.icono} ${rol.nombre}</h3>
+                        <p>${rol.descripcion}</p>
+                        <div class="resources-list">
+                `;
+                
+                for (const [recurso, valor] of Object.entries(rol.recursos)) {
+                    html += `
+                        <div class="resource-item">
+                            <span>${recurso}:</span>
+                            <span>${valor}</span>
+                        </div>
+                    `;
+                }
+                
+                html += `
+                        </div>
+                        <div class="special-ability">
+                            <strong>Habilidades:</strong><br>
+                            ${rol.habilidades.map(h => `• ${h}`).join('<br>')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div></div>`;
+            gameContent.innerHTML = html;
+        }
+
+        function renderSeleccionAlias() {
+            let html = `
+                <div class="selection-screen">
+                    <h2 class="selection-title">ELIGE TU IDENTIDAD PÚBLICA</h2>
+                    <div class="selection-subtitle">
+                        ¿Cómo te conocerá la ciudadanía en tu lucha contra la corrupción?
+                    </div>
+                    <div class="aliases-container">
+            `;
+
+            ALIASES.forEach(alias => {
+                html += `
+                    <div class="alias-card" onclick="playClickSound(); seleccionarAlias('${alias.nombre}')">
+                        <h3>${alias.nombre}</h3>
+                        <p>${alias.descripcion}</p>
+                        <div class="special-ability">
+                            <strong>Efecto:</strong> ${alias.efecto}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            gameContent.innerHTML = html;
+        }
+
+        function renderJuegoPrincipal() {
+            const capitulo = gameState.capitulosGenerados[gameState.capituloActual];
+            const recursos = gameState.recursos;
+            
+            let html = `
+                <div class="game-container">
+                    <div class="left-panel">
+                        <div class="story-section">
+                            <h2 class="story-title">Capítulo ${gameState.capituloActual + 1}: ${capitulo.titulo}</h2>
+                            <div class="story-text">${capitulo.narrativa}</div>
+                            <div style="margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 0.9rem;">
+                                <strong>💰 Monto involucrado:</strong> ${capitulo.caso.monto} | 
+                                <strong>👥 Funcionarios:</strong> ${capitulo.caso.funcionarios.join(', ')}
+                            </div>
+                        </div>
+            `;
+
+            if (gameState.mostrarFeedback) {
+                html += `
+                    <div class="feedback-container">
+                        <div class="feedback-text">${gameState.feedback}</div>
+                    </div>
+                `;
+            } else if (gameState.contraataque.visible) {
+                html += `
+                    <div class="counterattack-panel">
+                        <div class="counterattack-title">CONTRAATAQUE ESTRATÉGICO DE LA ALCALDÍA</div>
+                        <div class="counterattack-message">${gameState.contraataque.mensaje}</div>
+                        <div class="counterattack-options">
+                `;
+                
+                gameState.contraataque.opciones.forEach((opcion, index) => {
+                    html += `
+                        <div class="counterattack-option" onclick="playClickSound(); manejarContraataque(${index})">
+                            ${opcion.texto}
+                            <div class="option-consequence">${opcion.consecuencia}</div>
+                        </div>
+                    `;
+                });
+
+                // Botón de ayuda estratégica
+                if (gameState.contraataque.ayuda) {
+                    const ayuda = gameState.contraataque.ayuda;
+                    const puedeCostear = Object.entries(ayuda.costo).every(([recurso, costo]) => 
+                        recursos[recurso] >= costo
+                    );
+                    
+                    html += `
+                        <div class="counterattack-help" ${!puedeCostear ? 'style="opacity: 0.5; cursor: not-allowed;"' : ''} 
+                             onclick="${puedeCostear ? 'playClickSound(); usarAyudaEstrategica()' : ''}">
+                            🛡️ BUSCAR AYUDA ESTRATÉGICA
+                            <div class="option-consequence">
+                                Costo: ${Object.entries(ayuda.costo).map(([r, c]) => `-${c} ${r}`).join(', ')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                html += `</div></div>`;
+            } else {
+                html += `
+                    <div class="choices-section">
+                        <h3 class="choices-title">DECISIÓN ESTRATÉGICA</h3>
+                `;
+
+                capitulo.opciones.forEach((opcion, index) => {
+                    const puedeCostear = Object.entries(opcion.costo).every(([recurso, costo]) => 
+                        recursos[recurso] >= costo
+                    );
+                    
+                    html += `
+                        <button class="choice-btn" ${!puedeCostear ? 'disabled' : ''} 
+                                onclick="playClickSound(); tomarDecision(${index})">
+                            <div>${opcion.texto}</div>
+                    `;
+                    
+                    if (Object.keys(opcion.costo).length > 0) {
+                        html += `<div class="resource-cost">`;
+                        Object.entries(opcion.costo).forEach(([recurso, costo]) => {
+                            html += `-${costo} ${recurso} `;
+                        });
+                        html += `</div>`;
+                    }
+                    
+                    if (Object.keys(opcion.ganancia).length > 0) {
+                        html += `<div class="resource-gain">`;
+                        Object.entries(opcion.ganancia).forEach(([recurso, rango]) => {
+                            const min = Array.isArray(rango) ? rango[0] : rango;
+                            const max = Array.isArray(rango) ? rango[1] : rango;
+                            html += `+${min}-${max} ${recurso} `;
+                        });
+                        html += `</div>`;
+                    }
+                    
+                    html += `</button>`;
+                });
+
+                html += `</div>`;
+            }
+
+            html += `</div>`;
+
+            // PANEL DERECHO MEJORADO
+            html += `
+                <div class="right-panel">
+                    <div class="stats-panel">
+                        <h3 class="stats-title">ESTADO DE TU MOVIMIENTO</h3>
+            `;
+
+            for (const [recurso, valor] of Object.entries(recursos)) {
+                const porcentaje = Math.min(100, valor);
+                const iconos = {
+                    apoyoPopular: '👥',
+                    pruebas: '🔍', 
+                    alianzas: '🤝',
+                    credibilidad: '⭐',
+                    recursosLegales: '⚖️'
+                };
+                
+                html += `
+                    <div class="stat">
+                        <span class="stat-label">${iconos[recurso]} ${recurso}:</span>
+                        <span class="stat-value">${valor}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${porcentaje}%"></div>
+                    </div>
+                `;
+            }
+
+            html += `
+                    </div>
+                    <div class="desperation-panel">
+                        <div class="desperation-label">
+                            <span>NIVEL DE DESESPERACIÓN ALCALDÍA</span>
+                            <span>${gameState.desesperacion}%</span>
+                        </div>
+                        <div class="desperation-bar">
+                            <div class="desperation-fill" style="width: ${gameState.desesperacion}%"></div>
+                        </div>
+                    </div>
+                    <div class="turn-info">
+                        <div><strong>Turno:</strong> ${gameState.turno}</div>
+                        <div><strong>Capítulo:</strong> ${gameState.capituloActual + 1}/${CONFIG.maxCapitulos}</div>
+                        <div class="partida-info">
+                            Partida #${gameState.idPartida} • v${CONFIG.version}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            html += `</div>`;
+            gameContent.innerHTML = html;
+        }
+
+        function usarAyudaEstrategica() {
+            const ayuda = gameState.contraataque.ayuda;
+            
+            // Aplicar costos
+            for (const [recurso, costo] of Object.entries(ayuda.costo)) {
+                gameState.recursos[recurso] = Math.max(0, gameState.recursos[recurso] - costo);
+                gameState.estadisticas.recursosGastados += costo;
+            }
+            
+            gameState.feedback = `🛡️ ANÁLISIS ESTRATÉGICO:\n\n${ayuda.analisis}`;
+            gameState.mostrarFeedback = true;
+            
+            renderGame();
+            
+            setTimeout(() => {
+                gameState.mostrarFeedback = false;
+                renderGame();
+            }, 5000);
+        }
+
+        function manejarContraataque(opcionIndex) {
+            const opcionSeleccionada = gameState.contraataque.opciones[opcionIndex];
+            const efecto = opcionSeleccionada.correcta 
+                ? gameState.contraataque.efecto_correcto 
+                : gameState.contraataque.efecto_incorrecto;
+
+            // Aplicar efectos
+            for (const [recurso, valor] of Object.entries(efecto)) {
+                gameState.recursos[recurso] = Math.max(0, gameState.recursos[recurso] + valor);
+            }
+
+            // Actualizar estadísticas
+            if (opcionSeleccionada.correcta) {
+                gameState.estadisticas.contraataquesSuperados++;
+                gameState.estadisticas.decisionesCorrectas++;
+                gameState.feedback = "✅ Respuesta estratégica correcta. Minimizas el daño del contraataque y mantienes tu posición.";
+                playSuccessSound();
+            } else {
+                gameState.estadisticas.decisionesIncorrectas++;
+                gameState.feedback = "❌ Error táctico. La administración aprovecha tu equivocación para debilitarte.";
+                playErrorSound();
+            }
+
+            gameState.contraataque.visible = false;
+            gameState.mostrarFeedback = true;
+            
+            renderGame();
+
+            setTimeout(() => {
+                gameState.mostrarFeedback = false;
+                avanzarCapitulo();
+            }, 3000);
+        }
+
+        function tomarDecision(opcionIndex) {
+            const capitulo = gameState.capitulosGenerados[gameState.capituloActual];
+            const decision = capitulo.opciones[opcionIndex];
+            
+            // Registrar en historial
+            gameState.historialDecisiones.push({
+                capitulo: gameState.capituloActual,
+                decision: opcionIndex,
+                turno: gameState.turno,
+                tipo: capitulo.tipo,
+                caso: capitulo.titulo
+            });
+
+            // Aplicar costos
+            for (const [recurso, costo] of Object.entries(decision.costo)) {
+                gameState.recursos[recurso] = Math.max(0, gameState.recursos[recurso] - costo);
+                gameState.estadisticas.recursosGastados += costo;
+            }
+            
+            // Aplicar ganancias con bonificaciones de rol
+            for (const [recurso, rango] of Object.entries(decision.ganancia)) {
+                let ganancia = Array.isArray(rango) 
+                    ? Math.floor(Math.random() * (rango[1] - rango[0] + 1)) + rango[0]
+                    : rango;
+
+                // Bonificaciones de rol
+                if (gameState.rolSeleccionado === 'periodista' && recurso === 'pruebas') {
+                    ganancia += 2;
+                }
+                if (gameState.rolSeleccionado === 'candidato' && recurso === 'recursosLegales') {
+                    ganancia += Math.floor(ganancia * 0.3);
+                }
+                if (gameState.rolSeleccionado === 'ciudadano' && recurso === 'apoyoPopular') {
+                    ganancia += Math.floor(ganancia * 0.25);
+                }
+
+                gameState.recursos[recurso] += ganancia;
+            }
+            
+            gameState.feedback = decision.feedback;
+            gameState.mostrarFeedback = true;
+            gameState.turno++;
+            gameState.desesperacion += Math.floor(Math.random() * 8) + 3;
+            
+            playSuccessSound();
+            renderGame();
+            
+            setTimeout(() => {
+                gameState.mostrarFeedback = false;
+                
+                // CONTRAATAQUE MEJORADO
+                if (Math.random() > 0.25) {
+                    const nivel = Math.min(3, Math.floor(gameState.desesperacion / 33) + 1);
+                    const contraataque = GeneradorContenido.generarContraataque(
+                        nivel, 
+                        gameState.capituloActual,
+                        gameState.rolSeleccionado
+                    );
+                    
+                    gameState.contraataque = {
+                        visible: true,
+                        mensaje: contraataque.mensaje,
+                        opciones: contraataque.opciones,
+                        ayuda: contraataque.ayuda,
+                        efecto_correcto: contraataque.efecto_correcto,
+                        efecto_incorrecto: contraataque.efecto_incorrecto
+                    };
+                } else {
+                    avanzarCapitulo();
+                }
+                
+                renderGame();
+            }, 3500);
+        }
+
+        function avanzarCapitulo() {
+            // Verificar condiciones de derrota
+            if (gameState.recursos.apoyoPopular <= 0 || 
+                gameState.recursos.credibilidad <= 0 || 
+                (gameState.recursos.recursosLegales <= 0 && gameState.recursos.alianzas <= 0) ||
+                gameState.desesperacion >= CONFIG.desesperacionMaxima) {
+                gameState.gameOver = true;
+                playErrorSound();
+            }
+            // Verificar condiciones de victoria
+            else if (gameState.recursos.pruebas >= CONFIG.pruebasParaVictoria || 
+                     gameState.capituloActual >= CONFIG.maxCapitulos - 1) {
+                gameState.gameWon = true;
+                playSuccessSound();
+            }
+            // Avanzar capítulo
+            else {
+                gameState.capituloActual++;
+            }
+            
+            renderGame();
+        }
+
+        function seleccionarRol(rol) {
+            gameState.rolSeleccionado = rol;
+            gameState.recursos = {...ROLES[rol].recursos};
+            gameState.juegoEstado = 'seleccionAlias';
+            playTransitionSound();
+            renderGame();
+        }
+
+        function seleccionarAlias(alias) {
+            gameState.aliasSeleccionado = alias;
+            
+            // Aplicar efectos del alias
+            if (alias === "El Justiciero") {
+                gameState.recursos.credibilidad += 15;
+                gameState.recursos.alianzas = Math.max(0, gameState.recursos.alianzas - 3);
+            } else if (alias === "El Denunciante") {
+                gameState.recursos.pruebas += 8;
+            } else if (alias === "El Conciliador") {
+                gameState.recursos.alianzas += 5;
+                gameState.recursos.credibilidad = Math.max(0, gameState.recursos.credibilidad - 12);
+            } else if (alias === "El Revelador") {
+                // Efecto se aplica durante el juego en feedback
+            }
+            
+            gameState.juegoEstado = 'jugando';
+            playTransitionSound();
+            renderGame();
+        }
+
+        function renderGameOver() {
+            const porcentajeExito = Math.round((gameState.estadisticas.decisionesCorrectas / 
+                (gameState.estadisticas.decisionesCorrectas + gameState.estadisticas.decisionesIncorrectas || 1)) * 100);
+            
+            gameContent.innerHTML = `
+                <div class="game-over">
+                    <h2>¡LA LUCHA CONTINÚA!</h2>
+                    <p>La maquinaria corrupta demostró ser más fuerte en esta partida. Pero cada batalla enseña lecciones valiosas para la próxima.</p>
+                    <p><strong>Estadísticas de la partida #${gameState.idPartida}:</strong></p>
+                    <p>• ${gameState.estadisticas.decisionesCorrectas} decisiones correctas (${porcentajeExito}% de aciertos)</p>
+                    <p>• ${gameState.estadisticas.contraataquesSuperados} contraataques superados</p>
+                    <p>• ${gameState.estadisticas.recursosGastados} recursos utilizados</p>
+                    <p>• Llegaste al capítulo ${gameState.capituloActual + 1}</p>
+                    <button class="restart-btn" onclick="playClickSound(); startGame()">NUEVA PARTIDA</button>
+                </div>
+            `;
+        }
+
+        function renderGameWon() {
+            const eficiencia = Math.round((gameState.estadisticas.decisionesCorrectas / gameState.turno) * 100);
+            
+            gameContent.innerHTML = `
+                <div class="game-won">
+                    <h2>¡VICTORIA CIUDADANA!</h2>
+                    <p>Has logrado exponer la corrupción en Tulcán. Tu valentía y estrategia han dado frutos, marcando un precedente para la transparencia municipal.</p>
+                    <p><strong>Logros de la partida #${gameState.idPartida}:</strong></p>
+                    <p>• ${gameState.estadisticas.pruebas} pruebas reunidas</p>
+                    <p>• ${eficiencia}% de eficiencia en decisiones</p>
+                    <p>• ${gameState.estadisticas.contraataquesSuperados} contraataques neutralizados</p>
+                    <p>• ${gameState.turno} turnos de estrategia</p>
+                    <button class="restart-btn" onclick="playClickSound(); startGame()">JUGAR DE NUEVO</button>
+                </div>
+            `;
+        }
+
+        function manejarChatSeñuelo(aceptar) {
+            const chatElement = document.querySelector('.chat-spy');
+            if (chatElement) chatElement.remove();
+            
+            if (aceptar) {
+                gameState.recursos.pruebas += 10;
+                gameState.recursos.credibilidad = Math.max(0, gameState.recursos.credibilidad - 20);
+                gameState.feedback = "Has aceptado el chantaje. Obtienes pruebas poderosas pero tu credibilidad se resiente ante la ciudadanía...";
+                playErrorSound();
+            } else {
+                gameState.feedback = "Has rechazado la oferta manteniendo tu integridad. Pierdes información crucial pero ganas respeto moral.";
+                playSuccessSound();
+            }
+            
+            gameState.chatSeñuelo.visible = false;
+            gameState.mostrarFeedback = true;
+            gameState.turno++;
+            
+            renderGame();
+            
+            setTimeout(() => {
+                gameState.mostrarFeedback = false;
+                avanzarCapitulo();
+            }, 3000);
+        }
+
+        function renderChatSeñuelo() {
+            const chat = gameState.chatSeñuelo;
+            let chatHTML = `
+                <div class="chat-spy">
+                    <div class="chat-header">
+                        <span>🔒</span>
+                        <span>Fuente Confidencial - Nivel ${Math.min(3, Math.floor(gameState.turno / 5) + 1)}</span>
+                    </div>
+                    <div class="chat-message">${chat.mensaje}</div>
+                    <div class="chat-options">
+                        <button class="chat-btn chat-accept" onclick="playClickSound(); manejarChatSeñuelo(true)">ACEPTAR OFERTA</button>
+                        <button class="chat-btn chat-reject" onclick="playClickSound(); manejarChatSeñuelo(false)">MANTENER INTEGRIDAD</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', chatHTML);
+        }
+
+        // Inicializar el juego cuando se carga la página
+        window.onload = function() {
+            inicializarCapitulos();
+            // Agregar event listeners para sonidos de hover
+            document.addEventListener('mouseover', function(e) {
+                if (e.target.classList.contains('choice-btn') || 
+                    e.target.classList.contains('role-card') || 
+                    e.target.classList.contains('alias-card') ||
+                    e.target.classList.contains('counterattack-option') ||
+                    e.target.classList.contains('counterattack-help')) {
+                    playHoverSound();
+                }
+            });
+        };
+
+        // ===============================
+        // SERVICE WORKER PARA OFFLINE (OPCIONAL)
+        // ===============================
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(console.error);
+        }
+    </script>
+</body>
+</html>
